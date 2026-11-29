@@ -1,5 +1,11 @@
 # @sveltepress/theme-default
 
+## 8.12.1
+
+### Patch Changes
+
+- [`21ae892`](https://github.com/SveltePress/sveltepress/commit/21ae89220b01296c01ad181076a1ea37b249df4a) Thanks [@Blackman99](https://github.com/Blackman99)! - Production builds on Windows no longer fail with `failed to load virtual css module …LocaleFallbackNotice.svelte?svelte&type=style&lang.css` followed by `[lightningcss minify] Invalid empty selector` (#485). The theme resolves its locale and version components to file paths itself, and on Windows those paths used backslashes while Vite resolves the components' style imports to forward-slash paths. Because the two ids differed, vite-plugin-svelte could not find the compiled CSS, and the raw `.svelte` source was passed to the CSS minifier. The theme now normalizes these paths the same way Vite does.
+
 ## 8.12.0
 
 ### Minor Changes
