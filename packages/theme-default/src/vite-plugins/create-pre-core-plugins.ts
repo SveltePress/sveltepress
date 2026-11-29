@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url'
 import extractorSvelte from '@unocss/extractor-svelte'
 import { presetIcons, presetUno, transformerDirectives } from 'unocss'
 import Unocss from 'unocss/vite'
+import { normalizePath } from 'vite'
 import { generateSidebar, isAutoSidebarOptions } from '../auto-sidebar.js'
 import { SERVICE_WORKER_PATH } from '../constants.js'
 import { initHighlighter } from '../markdown/highlighter.js'
@@ -22,14 +23,28 @@ const VERSION_LIFECYCLE_MODULE = 'virtual:sveltepress/theme-default/VersionLifec
 const LOCALE_SELECTOR_MODULE = 'virtual:sveltepress/theme-default/LocaleSelector.svelte'
 const LOCALE_FALLBACK_MODULE = 'virtual:sveltepress/theme-default/LocaleFallbackNotice.svelte'
 
-const VERSIONING_PATH = fileURLToPath(new URL('../components/versioning.js', import.meta.url))
-const VERSIONING_DISABLED_PATH = fileURLToPath(new URL('../components/versioning-disabled.js', import.meta.url))
-const VERSION_SELECTOR_PATH = fileURLToPath(new URL('../components/VersionSelector.svelte', import.meta.url))
-const VERSION_FALLBACK_PATH = fileURLToPath(new URL('../components/VersionFallbackNotice.svelte', import.meta.url))
-const VERSION_LIFECYCLE_PATH = fileURLToPath(new URL('../components/VersionLifecycleBanner.svelte', import.meta.url))
-const VERSION_COMPONENT_DISABLED_PATH = fileURLToPath(new URL('../components/VersioningDisabled.svelte', import.meta.url))
-const LOCALE_SELECTOR_PATH = fileURLToPath(new URL('../components/LocaleSelector.svelte', import.meta.url))
-const LOCALE_FALLBACK_PATH = fileURLToPath(new URL('../components/LocaleFallbackNotice.svelte', import.meta.url))
+/**
+ * Module id for a theme file that the `resolveId` hook below returns.
+ *
+ * In a build, Vite uses ids from a plugin's `resolveId` exactly as returned, but
+ * normalizes the paths its own resolver returns. On Windows `fileURLToPath`
+ * gives backslashes, so a component resolved here and its
+ * `?svelte&type=style&lang.css` import, which Vite resolves, would get
+ * different ids. vite-plugin-svelte then cannot find the compiled CSS, and the
+ * raw `.svelte` source is handed to the CSS minifier (#485).
+ */
+function themeModuleId(relativePath: string) {
+  return normalizePath(fileURLToPath(new URL(relativePath, import.meta.url)))
+}
+
+const VERSIONING_PATH = themeModuleId('../components/versioning.js')
+const VERSIONING_DISABLED_PATH = themeModuleId('../components/versioning-disabled.js')
+const VERSION_SELECTOR_PATH = themeModuleId('../components/VersionSelector.svelte')
+const VERSION_FALLBACK_PATH = themeModuleId('../components/VersionFallbackNotice.svelte')
+const VERSION_LIFECYCLE_PATH = themeModuleId('../components/VersionLifecycleBanner.svelte')
+const VERSION_COMPONENT_DISABLED_PATH = themeModuleId('../components/VersioningDisabled.svelte')
+const LOCALE_SELECTOR_PATH = themeModuleId('../components/LocaleSelector.svelte')
+const LOCALE_FALLBACK_PATH = themeModuleId('../components/LocaleFallbackNotice.svelte')
 
 // One gradient family across the theme: deep rose → amber. The button fill
 // ends at amber-700 so white label text stays AA-readable across the pill.
