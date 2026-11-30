@@ -99,8 +99,10 @@
   let scrollY = $state()
 
   // All sections intersecting the viewport are active, Nuxt-style:
-  // [firstActiveIdx, lastActiveIdx]
-  let activeRange = $state([0, 0])
+  // [firstActiveIdx, lastActiveIdx], or null while no heading is in view yet
+  // (e.g. a long intro pushes the first heading below the fold).
+  /** @type {[number, number] | null} */
+  let activeRange = $state(null)
 
   // SvelteKit runs this after every navigation, including the initial one,
   // once the page has rendered and scrolled. Recompute instead of resetting
@@ -111,29 +113,50 @@
 
   let mounted = false
 
+  /**
+   * The markdown anchor is an empty `.svp-anchor-item` placed before its
+   * heading and shifted up to clear the fixed navbar on `#hash` jumps. Use
+   * the heading itself to tell whether the section has entered the viewport.
+   * @param {HTMLElement} anchor
+   */
+  function headingOf(anchor) {
+    const next = anchor.nextElementSibling
+    return anchor.classList.contains('svp-anchor-item') &&
+      next instanceof HTMLElement &&
+      /^H[1-6]$/.test(next.tagName)
+      ? next
+      : anchor
+  }
+
   function computeActiveRange() {
     if (!mounted || !anchors.length) return
-    const positions = anchors.map(
-      ({ slugId }) => document.getElementById(slugId)?.offsetTop ?? 0,
-    )
+    const sections = anchors.map(({ slugId }) => {
+      const anchor = document.getElementById(slugId)
+      return {
+        anchorTop: anchor?.offsetTop ?? 0,
+        headingTop: anchor ? headingOf(anchor).offsetTop : 0,
+      }
+    })
     // Read the live position: right after a navigation scrolls the page, the
     // bound `scrollY` waits for the scroll event and is still stale.
     const viewportTop = window.scrollY
     const viewportBottom = viewportTop + window.innerHeight
     const docBottom = document.documentElement.scrollHeight
     let first = -1
-    let last = 0
-    for (let i = 0; i < positions.length; i++) {
-      // a section spans from its own anchor to the next one (or page end)
-      const start = positions[i]
-      const end = i + 1 < positions.length ? positions[i + 1] : docBottom
-      if (start < viewportBottom && end > viewportTop) {
+    let last = -1
+    for (let i = 0; i < sections.length; i++) {
+      // A section is visible once its heading is above the viewport bottom,
+      // until the next anchor (which already allows for the navbar) scrolls
+      // past the viewport top. The last section runs to the page end.
+      const entered = sections[i].headingTop < viewportBottom
+      const end =
+        i + 1 < sections.length ? sections[i + 1].anchorTop : docBottom
+      if (entered && end > viewportTop) {
         if (first === -1) first = i
         last = i
       }
     }
-    if (first === -1) first = last = 0
-    activeRange = [first, last]
+    activeRange = first === -1 ? null : [first, last]
   }
 
   $effect(() => {
@@ -169,10 +192,11 @@
     </div>
     <div
       class="anchors"
-      style={`--bar-top: ${activeRange[0] * 2}em; --bar-height: ${(activeRange[1] - activeRange[0] + 1) * 2}em;`}
+      style={`--bar-top: ${(activeRange?.[0] ?? 0) * 2}em; --bar-height: ${activeRange ? (activeRange[1] - activeRange[0] + 1) * 2 : 0}em;`}
     >
       {#each anchors as an, i}
-        {@const active = i >= activeRange[0] && i <= activeRange[1]}
+        {@const active =
+          !!activeRange && i >= activeRange[0] && i <= activeRange[1]}
         <a
           href="#{an.slugId}"
           class="item"

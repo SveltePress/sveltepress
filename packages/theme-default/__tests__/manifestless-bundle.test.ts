@@ -17,7 +17,7 @@ const reviewedManifestlessHashes = {
   'NavbarMobile.svelte': 'f5a6b7f084e0d8e735ec4e24014d15ca9feaa33b8bfc3a0a6a731a021e1b19e5',
   'PageLayout.svelte': '2eb05d9b0611dbe9a0c3049cfe60a4976805ad159fa15106bd97ee7e4b5ee471',
   'SidebarGroup.svelte': '5c30e45e371b667aac36e65be5c950e4368bb79e7e69d4392fab35373652cf1f',
-  'Toc.svelte': '86c204bd787a93f30db984725e480588717ab87313e78500add75330b5ba2bae',
+  'Toc.svelte': '37000b58ac7dd495e15da027264a9c25fc4cff51f54790cb826bce0f622e2de0',
   'layout.ts': 'cbf69e9ab693bc103fb6e826005dfdaae1f183dd5a586fd46207b4eacd43232a',
   'pwa/sw.js': '3469249fff0fd12af1b33c65e9f38fb8b27bdbcf2db228a7410ea7b43e049e31',
 }

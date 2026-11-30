@@ -37,6 +37,41 @@ function layoutPage(headings: Record<string, number>, pageHeight: number) {
   stubProperty(window, 'innerHeight', 800)
 }
 
+/**
+ * Lays out headings the way the markdown pipeline renders them: an empty
+ * `.svp-anchor-item` carrying the id, shifted above the heading that follows
+ * it so `#hash` jumps clear the navbar.
+ */
+function layoutMarkdownPage(
+  sections: Array<{ id: string, anchorTop: number, headingTop: number, tag?: string }>,
+  pageHeight: number,
+) {
+  for (const { id, anchorTop, headingTop, tag = 'h2' } of sections) {
+    const anchor = document.createElement('div')
+    anchor.id = id
+    anchor.className = 'svp-anchor-item'
+    stubProperty(anchor, 'offsetTop', anchorTop)
+    const heading = document.createElement(tag)
+    stubProperty(heading, 'offsetTop', headingTop)
+    document.body.append(anchor, heading)
+  }
+  stubProperty(document.documentElement, 'scrollHeight', pageHeight)
+  stubProperty(window, 'innerHeight', 800)
+}
+
+function scrollTo(y: number) {
+  stubProperty(window, 'scrollY', y)
+  window.dispatchEvent(new Event('resize'))
+  flushSync()
+}
+
+function barHeight(container: HTMLElement) {
+  return container
+    .querySelector<HTMLElement>('.anchors')
+    ?.style
+    .getPropertyValue('--bar-height')
+}
+
 function activeLinks(container: HTMLElement) {
   return [...container.querySelectorAll('.toc a.active')].map(link =>
     link.getAttribute('href'),
@@ -173,5 +208,76 @@ describe('table of contents active range', () => {
     flushSync()
 
     expect(activeLinks(view.container)).toEqual(['#third'])
+  })
+
+  it('highlights nothing while the first heading is still below the fold', async () => {
+    // A long intro pushes every heading out of the initial viewport.
+    layoutMarkdownPage([
+      { id: 'first', anchorTop: 1312, headingTop: 1440 },
+      { id: 'second', anchorTop: 1812, headingTop: 1940 },
+      { id: 'third', anchorTop: 2926, headingTop: 3042 },
+      { id: 'fourth', anchorTop: 3638, headingTop: 3750 },
+    ], 5000)
+    const view = render(Toc, { anchors: tocAnchors })
+    runAfterNavigate()
+    await tick()
+    flushSync()
+
+    expect(activeLinks(view.container)).toEqual([])
+    expect(barHeight(view.container)).toBe('0em')
+  })
+
+  it('waits for the heading, not its raised anchor, to enter the viewport', () => {
+    layoutMarkdownPage([
+      // The anchor sits inside the 800px viewport, the heading just below it.
+      { id: 'first', anchorTop: 700, headingTop: 828 },
+      { id: 'second', anchorTop: 1500, headingTop: 1628 },
+      { id: 'third', anchorTop: 2500, headingTop: 2628 },
+      { id: 'fourth', anchorTop: 3500, headingTop: 3628 },
+    ], 5000)
+    const view = render(Toc, { anchors: tocAnchors })
+    expect(activeLinks(view.container)).toEqual([])
+
+    scrollTo(100)
+    expect(activeLinks(view.container)).toEqual(['#first'])
+  })
+
+  it('keeps a heading active when the next one follows it immediately', () => {
+    // An h2 directly followed by an h3: the h3's raised anchor sits above
+    // the h2 itself.
+    layoutMarkdownPage([
+      { id: 'first', anchorTop: 100, headingTop: 228 },
+      { id: 'second', anchorTop: 160, headingTop: 288, tag: 'h3' },
+      { id: 'third', anchorTop: 2000, headingTop: 2128 },
+      { id: 'fourth', anchorTop: 3000, headingTop: 3128 },
+    ], 4000)
+    const view = render(Toc, { anchors: tocAnchors })
+
+    expect(activeLinks(view.container)).toEqual(['#first', '#second'])
+  })
+
+  it('keeps a contiguous range active at every scroll position past the first heading', () => {
+    const sections = [
+      { id: 'first', anchorTop: 900, headingTop: 1028 },
+      { id: 'second', anchorTop: 960, headingTop: 1088, tag: 'h3' },
+      { id: 'third', anchorTop: 1900, headingTop: 2028 },
+      { id: 'fourth', anchorTop: 3200, headingTop: 3328 },
+    ]
+    const pageHeight = 4400
+    layoutMarkdownPage(sections, pageHeight)
+    const view = render(Toc, { anchors: tocAnchors })
+    const hrefs = tocAnchors.map(({ slugId }) => `#${slugId}`)
+
+    for (let y = 0; y <= pageHeight - 800; y += 25) {
+      scrollTo(y)
+      const active = activeLinks(view.container)
+      if (sections[0].headingTop >= y + 800) {
+        expect(active, `scrollY ${y}`).toEqual([])
+        continue
+      }
+      expect(active.length, `scrollY ${y}`).toBeGreaterThan(0)
+      const start = hrefs.indexOf(active[0]!)
+      expect(active, `scrollY ${y}`).toEqual(hrefs.slice(start, start + active.length))
+    }
   })
 })
