@@ -1,13 +1,20 @@
 // @vitest-environment happy-dom
 
 import { cleanup, render } from '@testing-library/svelte'
-import { afterEach, describe, expect, it } from 'vitest'
+import { tick } from 'svelte'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import Toc, {
   createTocCircuit,
   getTocHeadingLevel,
 } from '../src/components/Toc.svelte'
+import { resetNavigation, runAfterNavigate } from './fixtures/navigation'
 
-afterEach(cleanup)
+afterEach(() => {
+  cleanup()
+  resetNavigation()
+  vi.restoreAllMocks()
+  vi.unstubAllGlobals()
+})
 
 describe('table of contents hierarchy circuit', () => {
   it('normalizes heading depths against the first supported TOC level', () => {
@@ -85,5 +92,39 @@ describe('table of contents hierarchy circuit', () => {
     )
     expect(indicator?.querySelector('.circuit-line')).not.toBeNull()
     expect(indicator?.querySelector('.active-bar')).not.toBeNull()
+  })
+
+  it('highlights every visible heading on the initial load', async () => {
+    const tops: Record<string, number> = {
+      overview: 0,
+      install: 300,
+      usage: 600,
+      faq: 5000,
+    }
+    vi.spyOn(document, 'getElementById').mockImplementation(
+      id => ({ offsetTop: tops[id!] }) as HTMLElement,
+    )
+    vi.spyOn(document.documentElement, 'scrollHeight', 'get').mockReturnValue(
+      6000,
+    )
+    vi.stubGlobal('innerHeight', 800)
+
+    const view = render(Toc, {
+      anchors: Object.keys(tops).map(slugId => ({
+        slugId,
+        title: slugId,
+        depth: 2,
+      })),
+    })
+    // Mounting is followed by the initial afterNavigate callback.
+    runAfterNavigate()
+    await tick()
+
+    expect(
+      view
+        .getAllByRole('link')
+        .filter(link => link.classList.contains('active'))
+        .map(link => link.getAttribute('href')),
+    ).toEqual(['#overview', '#install', '#usage'])
   })
 })

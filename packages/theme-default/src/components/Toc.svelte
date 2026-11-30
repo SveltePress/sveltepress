@@ -102,11 +102,14 @@
   // [firstActiveIdx, lastActiveIdx]
   let activeRange = $state([0, 0])
 
-  afterNavigate(() => {
-    activeRange = [0, 0]
-  })
-
   let mounted = false
+
+  // SvelteKit also runs this once after the initial hydration, which is after
+  // onMount. Recompute instead of resetting to the first anchor, or the first
+  // load stays collapsed to it until the next scroll.
+  afterNavigate(() => {
+    computeActiveRange()
+  })
 
   function computeActiveRange() {
     if (!mounted || !anchors.length) return
