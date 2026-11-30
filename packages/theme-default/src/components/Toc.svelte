@@ -102,8 +102,11 @@
   // [firstActiveIdx, lastActiveIdx]
   let activeRange = $state([0, 0])
 
+  // SvelteKit runs this after every navigation, including the initial one,
+  // once the page has rendered and scrolled. Recompute instead of resetting
+  // to the first section, so every heading already in view stays active.
   afterNavigate(() => {
-    activeRange = [0, 0]
+    tick().then(computeActiveRange)
   })
 
   let mounted = false
@@ -113,7 +116,9 @@
     const positions = anchors.map(
       ({ slugId }) => document.getElementById(slugId)?.offsetTop ?? 0,
     )
-    const viewportTop = scrollY ?? 0
+    // Read the live position: right after a navigation scrolls the page, the
+    // bound `scrollY` waits for the scroll event and is still stale.
+    const viewportTop = window.scrollY
     const viewportBottom = viewportTop + window.innerHeight
     const docBottom = document.documentElement.scrollHeight
     let first = -1

@@ -1,13 +1,53 @@
 // @vitest-environment happy-dom
 
 import { cleanup, render } from '@testing-library/svelte'
+import { flushSync, tick } from 'svelte'
 import { afterEach, describe, expect, it } from 'vitest'
 import Toc, {
   createTocCircuit,
   getTocHeadingLevel,
 } from '../src/components/Toc.svelte'
+import { runAfterNavigate } from './fixtures/navigation'
 
-afterEach(cleanup)
+const restoreStubs: Array<() => void> = []
+
+function stubProperty(target: object, key: string, value: unknown) {
+  const original = Object.getOwnPropertyDescriptor(target, key)
+  Object.defineProperty(target, key, { configurable: true, value })
+  restoreStubs.push(() => {
+    if (original)
+      Object.defineProperty(target, key, original)
+    else
+      delete (target as Record<string, unknown>)[key]
+  })
+}
+
+/**
+ * happy-dom does no layout, so place each heading by hand: `offsetTop` is the
+ * heading's position in the document and `pageHeight` the scrollable height.
+ */
+function layoutPage(headings: Record<string, number>, pageHeight: number) {
+  for (const [id, offsetTop] of Object.entries(headings)) {
+    const heading = document.createElement('h2')
+    heading.id = id
+    stubProperty(heading, 'offsetTop', offsetTop)
+    document.body.append(heading)
+  }
+  stubProperty(document.documentElement, 'scrollHeight', pageHeight)
+  stubProperty(window, 'innerHeight', 800)
+}
+
+function activeLinks(container: HTMLElement) {
+  return [...container.querySelectorAll('.toc a.active')].map(link =>
+    link.getAttribute('href'),
+  )
+}
+
+afterEach(() => {
+  cleanup()
+  restoreStubs.splice(0).reverse().forEach(restore => restore())
+  document.body.innerHTML = ''
+})
 
 describe('table of contents hierarchy circuit', () => {
   it('normalizes heading depths against the first supported TOC level', () => {
@@ -85,5 +125,53 @@ describe('table of contents hierarchy circuit', () => {
     )
     expect(indicator?.querySelector('.circuit-line')).not.toBeNull()
     expect(indicator?.querySelector('.active-bar')).not.toBeNull()
+  })
+})
+
+describe('table of contents active range', () => {
+  const tocAnchors = [
+    { slugId: 'first', title: 'First', depth: 2 },
+    { slugId: 'second', title: 'Second', depth: 2 },
+    { slugId: 'third', title: 'Third', depth: 2 },
+    { slugId: 'fourth', title: 'Fourth', depth: 2 },
+  ]
+
+  it('keeps every visible section active after the initial navigation (#487)', async () => {
+    layoutPage({ first: 100, second: 200, third: 300, fourth: 400 }, 800)
+    const view = render(Toc, { anchors: tocAnchors })
+
+    // SvelteKit runs `afterNavigate` callbacks for the initial `enter`
+    // navigation once the page has mounted.
+    runAfterNavigate()
+    await tick()
+    flushSync()
+
+    expect(activeLinks(view.container)).toEqual([
+      '#first',
+      '#second',
+      '#third',
+      '#fourth',
+    ])
+    expect(
+      view.container
+        .querySelector<HTMLElement>('.anchors')
+        ?.style
+        .getPropertyValue('--bar-height'),
+    ).toBe('8em')
+  })
+
+  it('follows the scroll position SvelteKit restores before afterNavigate', async () => {
+    layoutPage({ first: 0, second: 1000, third: 2000, fourth: 3000 }, 4000)
+    const view = render(Toc, { anchors: tocAnchors })
+    expect(activeLinks(view.container)).toEqual(['#first'])
+
+    // SvelteKit scrolls the window right before running `afterNavigate`;
+    // the matching scroll event only arrives later.
+    stubProperty(window, 'scrollY', 2100)
+    runAfterNavigate()
+    await tick()
+    flushSync()
+
+    expect(activeLinks(view.container)).toEqual(['#third'])
   })
 })
