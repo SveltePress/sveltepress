@@ -106,6 +106,16 @@ html.dark .DocSearch-Button:hover {
   overflow: hidden;
 }
 
+/* The slide action folds the body with an inline max-height, but only once
+   the page hydrates. Fold it in the server HTML too, so the page does not
+   shrink at hydration and move content under the reader, or away from the
+   heading a #hash link is scrolling to. Without JS the body stays open. */
+@media (scripting: enabled) {
+  .c-expansion:not(.c-expansion--expanded) > .c-expansion--body {
+    max-height: 0;
+  }
+}
+
 .c-expansion--arrow {
   transition: transform cubic-bezier(0.455, 0.03, 0.515, 0.955) 0.2s;
 }
