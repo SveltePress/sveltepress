@@ -1,5 +1,13 @@
 # @sveltepress/theme-default
 
+## 8.12.2
+
+### Patch Changes
+
+- [`ea5e82e`](https://github.com/SveltePress/sveltepress/commit/ea5e82e0beb3031bea90baceb3adc103de6211df) Thanks [@Blackman99](https://github.com/Blackman99)! - Folded expansion panels, such as the "View code" panel under a live code demo, are now folded in the server-rendered HTML too. Before, they were folded only once the page hydrated. So every live demo first showed its full source, and then the page shrank. When a link with a `#hash` was opened, the browser was still smoothly scrolling to the heading as the page shrank, so it scrolled past the heading. Without JavaScript the panels stay open, as before.
+
+- [`a8f97b3`](https://github.com/SveltePress/sveltepress/commit/a8f97b3f3f3254b14c78a0ad23ef305be4bdea0e) Thanks [@Blackman99](https://github.com/Blackman99)! - The "On this page" table of contents now highlights every section in view as soon as a page loads (#487). Before, only the first heading was highlighted until you scrolled, even when several sections fit on screen or the page had no scrollbar. After each navigation, including the first page load, the highlight used to be reset to the first section and was only corrected by the next scroll event. Now it is computed from where the page actually is.
+
 ## 8.12.1
 
 ### Patch Changes
