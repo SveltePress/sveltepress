@@ -10,6 +10,7 @@ import componentImports from '../src/markdown/component-imports'
 import highlighter, { initHighlighter } from '../src/markdown/highlighter'
 import installPkg from '../src/markdown/install-pkg'
 import liveCode from '../src/markdown/live-code'
+import tableScroll from '../src/markdown/table-scroll'
 import versionChanges from '../src/markdown/version-changes'
 
 const md = `
@@ -332,5 +333,26 @@ title: Test Page
 
     expect(code).toContain('import { CopyCode, InstallPkg } from \'@sveltepress/theme-default/components\'')
     expect(code).toContain('<InstallPkg>')
+  })
+
+  it('wraps tables inside md live no-ast blocks in a single scroll container', async () => {
+    const source = [
+      '```md live no-ast',
+      '| Name | Color | Count |',
+      '| --- | --- | --- |',
+      '| Apple | Red | 1 |',
+      '```',
+    ].join('\n')
+
+    const { code } = await mdToSvelte({
+      filename: 'table-live.md',
+      mdContent: source,
+      remarkPlugins: [liveCode],
+      rehypePlugins: [tableScroll, componentImports],
+      highlighter,
+    })
+
+    expect(code).toContain('<div class="svp-table-scroll" tabindex="0"><table>')
+    expect(code.match(/svp-table-scroll/g) ?? []).toHaveLength(1)
   })
 })

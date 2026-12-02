@@ -432,6 +432,7 @@ html.svp-nav-vt .doc-search {
 /* Slim, unobtrusive scrollbars on chrome-y surfaces */
 .theme-default-sidebar,
 .svp-code-block,
+.svp-table-scroll,
 .shiki,
 .toc .anchors {
   scrollbar-width: thin;
@@ -440,6 +441,7 @@ html.svp-nav-vt .doc-search {
 
 .theme-default-sidebar::-webkit-scrollbar,
 .svp-code-block::-webkit-scrollbar,
+.svp-table-scroll::-webkit-scrollbar,
 .shiki::-webkit-scrollbar,
 .toc .anchors::-webkit-scrollbar {
   width: 6px;
@@ -448,6 +450,7 @@ html.svp-nav-vt .doc-search {
 
 .theme-default-sidebar::-webkit-scrollbar-thumb,
 .svp-code-block::-webkit-scrollbar-thumb,
+.svp-table-scroll::-webkit-scrollbar-thumb,
 .shiki::-webkit-scrollbar-thumb,
 .toc .anchors::-webkit-scrollbar-thumb {
   background: rgba(115, 115, 115, 0.35);
@@ -456,6 +459,7 @@ html.svp-nav-vt .doc-search {
 
 .theme-default-sidebar::-webkit-scrollbar-track,
 .svp-code-block::-webkit-scrollbar-track,
+.svp-table-scroll::-webkit-scrollbar-track,
 .shiki::-webkit-scrollbar-track,
 .toc .anchors::-webkit-scrollbar-track {
   background: transparent;
@@ -581,4 +585,31 @@ html.dark kbd {
 
 .theme-default--page-layout .content tr:hover {
   background-color: var(--svp-expansion-bg-darker);
+}
+
+/* Scroll container the markdown pipeline wraps around tables */
+.svp-table-scroll {
+  overflow-x: auto;
+  overflow-y: hidden;
+  margin: 1.5rem 0;
+}
+
+.svp-table-scroll > table {
+  margin: 0;
+}
+
+.svp-table-scroll code {
+  word-break: normal;
+  overflow-wrap: normal;
+}
+
+.theme-default--page-layout .content .svp-table-scroll {
+  border: 1px solid var(--svp-divider);
+  border-radius: 8px;
+}
+
+.theme-default--page-layout .content .svp-table-scroll > table {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
 }

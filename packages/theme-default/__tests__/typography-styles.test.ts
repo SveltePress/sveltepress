@@ -34,7 +34,7 @@ describe('default theme typography styling', () => {
     expect(css).toContain('border-bottom: 2px solid rgba(255, 255, 255, 0.25);')
   })
 
-  it('defines responsive table styles with full-width layout and zebra striping', () => {
+  it('defines table styles with full-width layout and zebra striping', () => {
     expect(css).toContain('.theme-default--page-layout .content table')
     expect(css).toContain('width: 100%;')
     expect(css).toContain('display: table;')
@@ -42,5 +42,14 @@ describe('default theme typography styling', () => {
     expect(css).toContain('.theme-default--page-layout .content th')
     expect(css).toContain('.theme-default--page-layout .content tr:nth-child(even)')
     expect(css).toContain('.theme-default--page-layout .content tr:hover')
+  })
+
+  it('defines horizontal scroll container styles for markdown tables', () => {
+    expect(css).toContain('.svp-table-scroll')
+    expect(css).toContain('overflow-x: auto;')
+    expect(css).toContain('.svp-table-scroll code')
+    expect(css).toContain('word-break: normal;')
+    expect(css).toContain('.theme-default--page-layout .content .svp-table-scroll')
+    expect(css).toContain('.theme-default--page-layout .content .svp-table-scroll > table')
   })
 })

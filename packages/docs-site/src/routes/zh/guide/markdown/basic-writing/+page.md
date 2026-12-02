@@ -77,6 +77,8 @@ contact@example.com
 | 香蕉 | 黄色 | 3 |
 ```
 
+Markdown 表格会自动包裹在可聚焦的 `.svp-table-scroll` 容器中，使宽表格在窄屏下可横向滚动；你可以在自定义 CSS 中通过 `.svp-table-scroll` 调整样式。
+
 ## 脚注
 
 ````md live no-ast

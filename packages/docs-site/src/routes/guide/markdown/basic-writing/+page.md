@@ -77,6 +77,8 @@ contact@example.com
 | Banana | Yellow | 3 |
 ```
 
+Markdown tables are wrapped in a focusable `.svp-table-scroll` container so wide tables scroll horizontally on narrow screens; you can target `.svp-table-scroll` in custom CSS.
+
 ## Footnote
 
 ````md live no-ast

@@ -14,6 +14,7 @@ import highlighter, { initHighlighter } from './markdown/highlighter.js'
 import installPkg from './markdown/install-pkg.js'
 import links from './markdown/links.js'
 import liveCode from './markdown/live-code.js'
+import tableScroll from './markdown/table-scroll.js'
 import versionChanges from './markdown/version-changes.js'
 import { resolvePrecacheGlobPatterns, shouldRuntimeCacheClient, shouldRuntimeCachePages } from './pwa/precache-pages.js'
 import { createVersionManifestReader } from './version-manifest.js'
@@ -199,7 +200,7 @@ const defaultTheme: ThemeDefault = (options) => {
       codeImport,
       installPkg,
     ],
-    rehypePlugins: [componentImports],
+    rehypePlugins: [tableScroll, componentImports],
     highlighter,
     footnoteLabel: options?.i18n?.footnoteLabel,
     configureVersions(versions) {

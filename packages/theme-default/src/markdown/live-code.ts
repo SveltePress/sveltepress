@@ -15,6 +15,7 @@ import anchors from './anchors.js'
 import codeImport from './code-import.js'
 import installPkg from './install-pkg.js'
 import links from './links.js'
+import tableScroll from './table-scroll.js'
 
 const BASE_PATH = resolve(process.cwd(), '.sveltepress/live-code')
 const LIVE_CODE_MAP = resolve(BASE_PATH, 'live-code-map.json')
@@ -129,6 +130,7 @@ const liveCode: Plugin<any[], any> = function () {
                             codeImport,
                             installPkg,
                           ],
+                          rehypePlugins: [tableScroll],
                           highlighter,
                         })).code,
                       },
