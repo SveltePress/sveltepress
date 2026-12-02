@@ -1,5 +1,11 @@
 # @sveltepress/vite
 
+## 1.10.1
+
+### Patch Changes
+
+- [`13d1df6`](https://github.com/SveltePress/sveltepress/commit/13d1df66b8ef3bce804e650721e117c7f8dcd928) Thanks [@Blackman99](https://github.com/Blackman99)! - Bump the page artifact schema to `page-module-v5` so cached page artifacts are recompiled and pick up the default theme's table scroll container. The first `sveltepress versions build` after upgrading recompiles every page.
+
 ## 1.10.0
 
 ### Minor Changes

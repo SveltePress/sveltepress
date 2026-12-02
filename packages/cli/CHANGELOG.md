@@ -1,5 +1,12 @@
 # @sveltepress/cli
 
+## 0.5.3
+
+### Patch Changes
+
+- Updated dependencies [[`13d1df6`](https://github.com/SveltePress/sveltepress/commit/13d1df66b8ef3bce804e650721e117c7f8dcd928)]:
+  - @sveltepress/vite@1.10.1
+
 ## 0.5.2
 
 ### Patch Changes

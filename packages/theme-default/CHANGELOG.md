@@ -1,5 +1,11 @@
 # @sveltepress/theme-default
 
+## 8.12.4
+
+### Patch Changes
+
+- [`13d1df6`](https://github.com/SveltePress/sveltepress/commit/13d1df66b8ef3bce804e650721e117c7f8dcd928) Thanks [@Blackman99](https://github.com/Blackman99)! - Fix wide Markdown tables being cut off in narrow content columns. Markdown tables are now wrapped in a `<div class="svp-table-scroll" tabindex="0">` that scrolls horizontally, and inline code inside them no longer breaks mid-token. Custom CSS that targets a table as a direct child (for example `.content > table`) no longer matches; use `.svp-table-scroll > table`. Raw HTML tables are unchanged.
+
 ## 8.12.3
 
 ### Patch Changes
