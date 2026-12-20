@@ -152,6 +152,45 @@ describe('sveltepress versions CLI', () => {
     expect(existsSync(join(root, 'src/routes/v/v9'))).toBe(false)
   })
 
+  it('runs the real Vite builder for incremental version builds', async () => {
+    const root = site()
+    writeFileSync(join(root, 'entry.js'), 'export const value = 42\n')
+    writeFileSync(join(root, 'vite.config.mjs'), `import { mkdirSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+
+const root = import.meta.dirname
+
+export default {
+  logLevel: 'silent',
+  plugins: [{
+    name: 'cli-real-build-test',
+    buildApp: {
+      order: 'post',
+      async handler(builder) {
+        await builder.build(builder.environments.client)
+        mkdirSync(join(root, 'dist'), { recursive: true })
+        writeFileSync(join(root, 'dist/build-app-ran.txt'), 'ok')
+      },
+    },
+  }],
+  build: {
+    outDir: 'dist/client',
+    rollupOptions: { input: join(root, 'entry.js') },
+  },
+}
+`)
+    await invoke(root, ['versions', 'init', '--current', 'v8'])
+    const harness = incrementalIO(root)
+    const io = { ...harness.io }
+    delete io.runBuild
+    expect(await runCli(['versions', 'migrate', '--site-id', 'docs-test'], io)).toBe(0)
+
+    const build = await runCli(['versions', 'build'], io)
+    expect({ code: build, stderr: harness.stderr.join('\n') }).toEqual({ code: 0, stderr: '' })
+    expect(existsSync(join(root, 'dist/build-app-ran.txt'))).toBe(true)
+    expect(existsSync(join(root, 'dist/client/assets'))).toBe(true)
+  })
+
   it('rejects a stale incremental draft after compiler inputs change', async () => {
     const root = site()
     writeFileSync(join(root, 'vite.config.ts'), 'export default { marker: 1 }\n')

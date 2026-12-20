@@ -811,8 +811,9 @@ async function runCurrentViteBuild(
       })
       return
     }
-    const { build } = await import('vite')
-    await build({ root: io.cwd })
+    const { createBuilder } = await import('vite')
+    const builder = await createBuilder({ root: io.cwd }, null)
+    await builder.buildApp()
   }
   finally {
     restoreEnvironment('SVELTEPRESS_ARTIFACT_STORE', previousStore)
